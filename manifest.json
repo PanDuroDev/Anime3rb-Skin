@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "HackerTube skin for Anime3rb",
+  "version": "1.0.0",
+  "description": "Restyles the Anime3rb video player controls with the HackerTube look.",
+  "host_permissions": [
+    "*://*.anime3rb.com/*",
+    "*://*.vid3rb.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.anime3rb.com/*",
+        "*://*.vid3rb.com/*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start",
+      "css": [
+        "skin.css"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,489 @@
+/* HackerTube custom player controls for the Anime3rb video.js player.
+   Values are copied from HackerTube's public/styles.css (.ht-* block) so the bar matches
+   the app's "Custom player controls". The site's own chrome is hidden. */
+
+/* Livewire's navigation bar and the episode page's loading circle are site chrome;
+   the player draws its own spinner. */
+#nprogress,
+[x-show="playerLoading"] {
+  display: none !important;
+}
+
+.ht-player {
+  position: relative;
+  background: #000;
+  cursor: pointer;
+}
+
+.ht-player .vjs-control-bar,
+.ht-player .vjs-big-play-button,
+.ht-player .vjs-loading-spinner,
+.ht-player .vjs-upnext-overlay,
+.ht-player .vjs-upnext-container {
+  display: none !important;
+}
+
+/* The site forces its big play button back at ended with a more specific rule. */
+.ht-player.video-js.vjs-ended .vjs-big-play-button {
+  display: none !important;
+}
+
+.ht-player button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ht-player .ht-controls {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  gap: 1px;
+  padding: 28px 12px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .38) 0, rgba(0, 0, 0, .22) 55%, rgba(0, 0, 0, .07) 80%, transparent);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.ht-player.ht-hide .ht-controls {
+  background: none;
+  pointer-events: none;
+}
+
+/* Idle: no gradient or shadow on any control, the Skip / Next pills included. The colour is
+   cleared instead of the whole background so the Next pill's video frame still shows. */
+.ht-player.ht-hide .ht-controls {
+  background: none !important;
+}
+.ht-player.ht-hide .ht-controls * {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.ht-player.ht-hide .ht-chapters i { background: none !important; }
+.ht-player.ht-hide .ht-next-btn { color: #f1f1f1; }
+
+/* Idle: the button row is gone entirely, so the bar shrinks to the seek bar. */
+.ht-player.ht-hide .ht-row { display: none; }
+.ht-player.ht-hide .ht-next-row { pointer-events: auto; }
+
+/* Idle: the seek bar goes too, in normal and fullscreen, leaving only Skip / Next. */
+.ht-player.ht-hide .ht-seek-wrap { display: none; }
+
+.ht-player .ht-seek-wrap { position: relative; display: flex; align-items: center; padding: 0 2px; }
+
+.ht-player .ht-seek,
+.ht-player .ht-volume {
+  --ht-progress: 0%;
+  appearance: none;
+  display: block;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ht-player .ht-seek {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+}
+
+.ht-player .ht-volume {
+  flex: 0 0 0;
+  width: 0;
+  height: 16px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, #2563eb var(--ht-progress), rgba(255, 255, 255, .3) var(--ht-progress)) center / 100% 3px no-repeat;
+  transition: width .18s ease, flex-basis .18s ease, opacity .18s ease, margin .18s ease;
+}
+
+.ht-player .ht-volume-wrap { display: flex; align-items: center; flex: 0 0 auto; }
+
+.ht-player .ht-volume-wrap:hover .ht-volume,
+.ht-player .ht-volume-wrap:focus-within .ht-volume {
+  flex-basis: 72px;
+  width: 72px;
+  margin-inline-start: 4px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ht-player .ht-chapters {
+  position: absolute;
+  inset-inline: 2px;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: height .15s ease;
+}
+
+.ht-player .ht-seek-wrap:hover .ht-chapters,
+.ht-player .ht-seek-wrap:focus-within .ht-chapters { height: 6px; }
+
+.ht-player .ht-chapters i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline: 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .18);
+  overflow: hidden;
+}
+
+/* Hover preview: the sprite frame is the card and the hovered time sits on the image. */
+.ht-player .ht-preview {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 0;
+  z-index: 5;
+  display: block;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ht-player .ht-preview[hidden] { display: none !important; }
+
+.ht-player .ht-preview-img {
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 6px;
+  background-repeat: no-repeat;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+
+.ht-player .ht-preview-time {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(15, 15, 15, .82);
+  color: #f1f1f1;
+  font-size: 11px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ht-player .ht-now {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 15, 15, .92);
+  color: #fff;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.ht-player .ht-now[hidden] { display: none !important; }
+
+.ht-player .ht-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: transparent; }
+.ht-player .ht-volume::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: transparent; }
+
+.ht-player .ht-seek::-webkit-slider-thumb,
+.ht-player .ht-volume::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -3.5px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+
+.ht-player .ht-seek::-webkit-slider-thumb { opacity: 0; }
+.ht-player .ht-volume::-webkit-slider-thumb { width: 9px; height: 9px; margin-top: -3px; opacity: 0; }
+
+.ht-player .ht-seek::-moz-range-track,
+.ht-player .ht-volume::-moz-range-track { height: 4px; border-radius: 999px; background: transparent; }
+.ht-player .ht-volume::-moz-range-track { height: 3px; }
+.ht-player .ht-volume::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: transparent; }
+.ht-player .ht-seek::-moz-range-thumb { width: 1px; height: 1px; border: 0; background: transparent; }
+
+.ht-player .ht-seek:focus-visible,
+.ht-player .ht-volume:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.ht-player .ht-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+
+.ht-player .ht-btn {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  transition: background .15s ease;
+}
+
+.ht-player .ht-btn:hover,
+.ht-player .ht-btn:focus-visible { background: rgba(255, 255, 255, .14); }
+.ht-player .ht-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.ht-player .ht-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+.ht-player .ht-time {
+  margin-inline: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: .82;
+  min-width: 88px;
+}
+
+.ht-player .ht-spacer { flex: 1 1 auto; }
+
+.ht-player .ht-settings { position: relative; display: flex; flex: 0 0 auto; }
+.ht-player .ht-gear { position: relative; }
+.ht-player .ht-gear.has-active::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  inset-inline-end: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .35);
+}
+
+.ht-player .ht-panel {
+  position: absolute;
+  bottom: calc(100% + 20px);
+  inset-inline-end: 0;
+  z-index: 6;
+  display: none;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid #2c2c2c;
+  border-radius: 12px;
+  background: #0f0f0f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  color: #f1f1f1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #2c2c2c transparent;
+}
+
+.ht-player .ht-settings.open .ht-panel { display: block; }
+
+.ht-player .ht-panel-label {
+  padding: 8px 8px 5px;
+  color: #a3a3a3;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ht-player .ht-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #f1f1f1;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.ht-player .ht-option:hover,
+.ht-player .ht-option:focus-visible { background: #272727; }
+.ht-player .ht-option:focus-visible { outline: 2px solid #f1f1f1; outline-offset: -2px; }
+
+/* The paid tier is a trap, not a normal choice; mark it so it does not look selectable. */
+.ht-player .ht-option.is-premium { background: rgba(37, 99, 235, .16); color: #dbeafe; }
+.ht-player .ht-option.is-premium:hover { background: rgba(37, 99, 235, .28); }
+
+.ht-player .ht-option svg {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  margin-inline-start: auto;
+  color: #2563eb;
+  opacity: 0;
+  fill: currentColor;
+}
+
+.ht-player .ht-option.is-selected svg { opacity: 1; }
+
+.ht-player .ht-panel-empty {
+  display: block;
+  padding: 8px 10px;
+  color: #a3a3a3;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ht-player .ht-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f1;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+  color: #0f0f0f;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.ht-player .ht-center:hover,
+.ht-player .ht-center:focus-visible { opacity: .88; transform: translate(-50%, -50%) scale(1); }
+.ht-player .ht-center:focus-visible { outline: 2px solid #f1f1f1; outline-offset: 3px; }
+.ht-player .ht-center svg { width: 26px; height: 26px; margin-inline-start: 2px; fill: currentColor; }
+
+.ht-player.is-playing .ht-center,
+.ht-player.is-buffering .ht-center { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.9); }
+.ht-player.ht-hide .ht-center { opacity: 0; pointer-events: none; }
+
+/* At the end the center button becomes the replay button, even with the bar hidden. */
+.ht-player.vjs-ended .ht-center {
+  opacity: 1 !important;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1) !important;
+}
+
+.ht-player .ht-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 3px solid rgba(37, 99, 235, .25);
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ht-spin .8s linear infinite;
+  transition: opacity .15s ease;
+}
+
+.ht-player.is-buffering .ht-spinner { opacity: 1; }
+
+@keyframes ht-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Next episode button ---------- */
+
+.ht-player .ht-next-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ht-player .ht-next-row:has(.ht-next-btn:not([hidden])) {
+  margin-bottom: -4px;
+  padding-bottom: 4px;
+}
+
+.ht-player .ht-skip-pills {
+  display: flex;
+  gap: 6px;
+  margin-inline-end: auto;
+}
+
+.ht-player .ht-next-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f1f1;
+  color: #0f0f0f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ht-player .ht-next-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.ht-player .ht-next-thumb {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 2px solid #f1f1f1;
+  border-radius: inherit;
+  background: #272727;
+}
+
+.ht-player .ht-next-btn:hover .ht-next-thumb:not([hidden]) { display: block; }
+
+.ht-player .ht-next-thumb i {
+  display: block;
+  transform-origin: 0 0;
+  background-repeat: no-repeat;
+}
+
+/* Keep the frame visible but the white label readable on bright shots. */
+.ht-player .ht-next-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .22), rgba(0, 0, 0, .58));
+}
+
+.ht-player .ht-next-btn > span:not(.ht-next-thumb),
+.ht-player .ht-next-btn > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.ht-player .ht-next-btn:hover > span:not(.ht-next-thumb),
+.ht-player .ht-next-btn:hover > svg {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85);
+}
+
+.ht-player .ht-next-btn:hover {
+  background: #fff;
+  color: #0f0f0f;
+}
+
+.ht-player .ht-next-btn[hidden] { display: none !important; }
